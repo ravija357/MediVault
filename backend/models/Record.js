@@ -105,37 +105,23 @@ const recordSchema = new mongoose.Schema(
  * Pre-save Mongoose hook using native Node.js 'crypto' module to encrypt 'diagnosisNotes'
  * using AES-256-GCM before writing to MongoDB.
  */
-recordSchema.pre('save', function (next) {
+recordSchema.pre('save', function () {
   if (this.isModified('diagnosisNotes') && this.diagnosisNotes) {
-    try {
-      this.diagnosisNotes = encryptText(this.diagnosisNotes);
-    } catch (err) {
-      return next(err);
-    }
+    this.diagnosisNotes = encryptText(this.diagnosisNotes);
   }
-  next();
 });
 
 /**
  * Pre-findOneAndUpdate Mongoose hook to encrypt diagnosisNotes if modified via query update.
  */
-recordSchema.pre('findOneAndUpdate', function (next) {
+recordSchema.pre('findOneAndUpdate', function () {
   const update = this.getUpdate();
   if (update && update.diagnosisNotes) {
-    try {
-      update.diagnosisNotes = encryptText(update.diagnosisNotes);
-    } catch (err) {
-      return next(err);
-    }
+    update.diagnosisNotes = encryptText(update.diagnosisNotes);
   }
   if (update && update.$set && update.$set.diagnosisNotes) {
-    try {
-      update.$set.diagnosisNotes = encryptText(update.$set.diagnosisNotes);
-    } catch (err) {
-      return next(err);
-    }
+    update.$set.diagnosisNotes = encryptText(update.$set.diagnosisNotes);
   }
-  next();
 });
 
 /**

@@ -45,19 +45,14 @@ const userSchema = new mongoose.Schema(
 /**
  * Pre-save hook that intercepts modified or new passwords and hashes them using bcrypt with salt factor 12.
  */
-userSchema.pre('save', async function (next) {
+userSchema.pre('save', async function () {
   // Only hash the password if it has been modified or is newly created
   if (!this.isModified('password')) {
-    return next();
+    return;
   }
 
-  try {
-    const SALT_FACTOR = 12;
-    this.password = await bcrypt.hash(this.password, SALT_FACTOR);
-    next();
-  } catch (err) {
-    next(err);
-  }
+  const SALT_FACTOR = 12;
+  this.password = await bcrypt.hash(this.password, SALT_FACTOR);
 });
 
 /**
