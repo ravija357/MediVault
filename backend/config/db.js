@@ -19,7 +19,12 @@ async function connectDB() {
   const MONGODB_URI = process.env.MONGODB_URI;
 
   if (!MONGODB_URI) {
-    throw new Error('Please define the MONGODB_URI environment variable inside .env');
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('Please define the MONGODB_URI environment variable inside .env');
+    }
+
+    console.warn('[MediVault DB] No MONGODB_URI provided; continuing without database connection in development mode.');
+    return null;
   }
 
   // If a cached connection exists and is ready, return it immediately

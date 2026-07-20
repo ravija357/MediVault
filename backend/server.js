@@ -48,13 +48,13 @@ const PORT = process.env.PORT || 5000;
  */
 async function startServer() {
   try {
-    await connectDB();
+    const dbConnection = await connectDB();
     const server = app.listen(PORT, () => {
       console.log('\n==================================================');
       console.log(`[MediVault Server] Secure API running on port: ${PORT}`);
       console.log(`[MediVault Server] Environment: ${process.env.NODE_ENV || 'development'}`);
       console.log('[MediVault Server] Zero-Trust Security Modules Orchestrated:');
-      console.log('  ✔ Global Caching DB Pool: ACTIVE');
+      console.log(`  ✔ Database Connection: ${dbConnection ? 'ACTIVE' : 'SKIPPED (development mode)'}`);
       console.log('  ✔ Bcrypt Password Hashing (Salt Factor 12): ACTIVE');
       console.log('  ✔ AES-256-GCM Field Encryption Hook: ACTIVE');
       console.log('  ✔ Express Auth Rate Limiter (5 req/15m): ACTIVE');
