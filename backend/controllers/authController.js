@@ -3,6 +3,8 @@ const AuditLog = require('../models/AuditLog');
 const { validationResult } = require('express-validator');
 const generateTokens = require('../utils/generateToken');
 const { OAuth2Client } = require('google-auth-library');
+const { authenticator } = require('otplib');
+const qrcode = require('qrcode');
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID || 'dummy_client_id');
 
@@ -168,5 +170,85 @@ exports.googleLogin = async (req, res) => {
     res.status(401).json({ success: false, error: 'Invalid Google token' });
   }
 };
+
+/**
+ * Setup TOTP MFA
+ * Generates a secret and returns a QR code for Google Authenticator.
+ * Does NOT save the secret to the DB until it is verified.
+ */
+exports.setupMfa = async (req, res) => {
+  try {
+    const user = req.user; // from protect middleware
+    
+    const secret = authenticator.generateSecret();
+    const otpauth = authenticator.keyuri(user.username, 'MediVault', secret);
+    
+    const qrCodeUrl = await qrcode.toDataURL(otpauth);
+    
+    // We send the secret temporarily so the client can send it back upon first verification
+    res.status(200).json({
+      success: true,
+      secret,
+      qrCodeUrl,
+    });
+  } catch (error) {
+    console.error('[Auth Controller - MFA Setup Error]', error);
+    res.status(500).json({ success: false, error: 'Internal server error during MFA setup' });
+  }
+};
+
+/**
+ * Verify TOTP MFA token
+ * If valid, saves the secret (if first time) and logs audit event.
+ */
+exports.verifyMfa = async (req, res) => {
+  try {
+    const { token, tempSecret } = req.body;
+    const user = req.user;
+
+    if (!token) {
+      return res.status(400).json({ success: false, error: 'MFA token is required' });
+    }
+
+    // Determine which secret to use
+    // If user already has MFA enabled, use DB secret. Otherwise, use tempSecret.
+    const secretToVerify = user.mfaSecret || tempSecret;
+
+    if (!secretToVerify) {
+      return res.status(400).json({ success: false, error: 'MFA secret is required for verification' });
+    }
+
+    const isValid = authenticator.verify({ token, secret: secretToVerify });
+
+    if (!isValid) {
+      await AuditLog.create({
+        userId: user._id,
+        action: 'LOGIN_FAILED', // Treat as auth failure
+        ipAddress: req.ip || req.connection.remoteAddress,
+        details: 'Failed MFA verification',
+      });
+      return res.status(401).json({ success: false, error: 'Invalid MFA token' });
+    }
+
+    // If this was the first setup, save the secret to the user profile
+    if (!user.mfaSecret) {
+      user.mfaSecret = tempSecret;
+      await user.save();
+      
+      await AuditLog.create({
+        userId: user._id,
+        action: 'PROFILE_UPDATE',
+        ipAddress: req.ip || req.connection.remoteAddress,
+        details: 'MFA configured successfully',
+      });
+    }
+
+    res.status(200).json({ success: true, message: 'MFA verified successfully' });
+  } catch (error) {
+    console.error('[Auth Controller - MFA Verify Error]', error);
+    res.status(500).json({ success: false, error: 'Internal server error during MFA verification' });
+  }
+};
+
 
 

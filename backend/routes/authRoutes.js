@@ -1,6 +1,7 @@
 const express = require('express');
 const { body } = require('express-validator');
 const authController = require('../controllers/authController');
+const { protect, authorize } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
@@ -34,6 +35,19 @@ router.post(
   '/google-login',
   [body('token').isString().notEmpty().withMessage('Google ID token is required')],
   authController.googleLogin
+);
+
+// MFA Routes (Protected, required for Doctor and Admin roles usually, but setup can be generic)
+// We use the authorize middleware to restrict setup to Doctor and Admin (Patient can optionally be included if needed)
+router.post('/mfa/setup', protect, authorize('Doctor', 'Admin'), authController.setupMfa);
+
+router.post(
+  '/mfa/verify',
+  protect,
+  [
+    body('token').isString().notEmpty().withMessage('MFA token is required'),
+  ],
+  authController.verifyMfa
 );
 
 module.exports = router;
