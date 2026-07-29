@@ -22,8 +22,11 @@ app.use(express.json({ limit: '10kb' }));
 app.use(cookieParser()); // Parse Cookie header and populate req.cookies
 app.use(mongoSanitize()); // Prevent NoSQL Injection attacks
 
+const authRoutes = require('./routes/authRoutes');
+
 // Mount rate limiting specifically on authentication endpoints to prevent brute force & credential stuffing
 app.use('/api/auth', authRateLimiter);
+app.use('/api/auth', authRoutes);
 
 /**
  * Health Check and Security Configuration Status Endpoint
