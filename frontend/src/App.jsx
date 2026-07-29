@@ -81,7 +81,7 @@ export default function App() {
     setRecords((prev) => [newRec, ...prev]);
     setLogs((prev) => [
       {
-        title: 'AES-256-GCM Ciphertext Stored in MongoDB',
+        title: 'AES-256-GCM Ciphertext Stored',
         time: 'Just now',
         detail: `Pre-save hook encrypted record for Patient ${newRec.patientId.substring(0, 10)}... with IV ${newRec.encryptedPayload.split(':')[0]}`,
         type: 'info',
@@ -91,7 +91,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 font-sans text-slate-800 selection:bg-brand-200 selection:text-brand-900">
+    <div className="min-h-screen flex flex-col">
       <Navbar
         activeRole={activeRole}
         setActiveRole={setActiveRole}
