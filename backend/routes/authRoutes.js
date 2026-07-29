@@ -21,4 +21,13 @@ router.post(
   authController.register
 );
 
+router.post(
+  '/login',
+  [
+    body('username').isString().trim().notEmpty().withMessage('Username is required').escape(),
+    body('password').isString().notEmpty().withMessage('Password is required'),
+  ],
+  authController.login
+);
+
 module.exports = router;
