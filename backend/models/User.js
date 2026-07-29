@@ -25,8 +25,8 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Role is required'],
       enum: {
-        values: ['Patient', 'Doctor', 'Auditor'],
-        message: '{VALUE} is not a valid role. Allowed roles are: Patient, Doctor, Auditor',
+        values: ['Patient', 'Doctor', 'Admin'],
+        message: '{VALUE} is not a valid role. Allowed roles are: Patient, Doctor, Admin',
       },
       default: 'Patient',
     },
