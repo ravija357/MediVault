@@ -18,8 +18,18 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, 'Password is required'],
+      required: [
+        function () {
+          return !this.googleId; // Password required only if not using Google OAuth
+        },
+        'Password is required for local authentication',
+      ],
       minlength: [8, 'Password must be at least 8 characters long'],
+    },
+    googleId: {
+      type: String,
+      default: null,
+      index: true,
     },
     role: {
       type: String,

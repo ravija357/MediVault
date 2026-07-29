@@ -2,6 +2,9 @@ const User = require('../models/User');
 const AuditLog = require('../models/AuditLog');
 const { validationResult } = require('express-validator');
 const generateTokens = require('../utils/generateToken');
+const { OAuth2Client } = require('google-auth-library');
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID || 'dummy_client_id');
 
 /**
  * Register a new Patient
@@ -103,4 +106,67 @@ exports.login = async (req, res) => {
     res.status(500).json({ success: false, error: 'Internal server error during login' });
   }
 };
+
+/**
+ * Google OAuth Login/Register
+ * Verifies Google ID token, registers or logs in user, issues JWT, logs audit event.
+ */
+exports.googleLogin = async (req, res) => {
+  try {
+    const { token } = req.body;
+    if (!token) {
+      return res.status(400).json({ success: false, error: 'Google ID token is required' });
+    }
+
+    const ticket = await googleClient.verifyIdToken({
+      idToken: token,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+    
+    const payload = ticket.getPayload();
+    const { sub: googleId, email, name } = payload;
+
+    let user = await User.findOne({ $or: [{ googleId }, { username: email }] });
+
+    if (!user) {
+      // Register new user via Google
+      user = new User({
+        username: email, // Use email as username
+        googleId,
+        role: 'Patient', // Defaults to Patient
+      });
+      await user.save();
+      
+      await AuditLog.create({
+        userId: user._id,
+        action: 'PROFILE_UPDATE',
+        ipAddress: req.ip || req.connection.remoteAddress,
+        details: 'Patient registered via Google OAuth',
+      });
+    } else if (!user.googleId) {
+      // Link Google ID if email matches existing local account
+      user.googleId = googleId;
+      await user.save();
+    }
+
+    generateTokens(res, user._id, user.role);
+
+    await AuditLog.create({
+      userId: user._id,
+      action: 'LOGIN_SUCCESS',
+      ipAddress: req.ip || req.connection.remoteAddress,
+      details: 'User logged in via Google OAuth',
+    });
+
+    res.status(200).json({
+      success: true,
+      message: 'Google login successful',
+      user: { id: user._id, username: user.username, role: user.role, mfaEnabled: !!user.mfaSecret },
+    });
+  } catch (error) {
+    console.error('[Auth Controller - Google Login Error]', error);
+    res.status(401).json({ success: false, error: 'Invalid Google token' });
+  }
+};
+
 

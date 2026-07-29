@@ -30,4 +30,10 @@ router.post(
   authController.login
 );
 
+router.post(
+  '/google-login',
+  [body('token').isString().notEmpty().withMessage('Google ID token is required')],
+  authController.googleLogin
+);
+
 module.exports = router;
