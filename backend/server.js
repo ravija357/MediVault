@@ -5,13 +5,22 @@ const connectDB = require('./config/db');
 const authRateLimiter = require('./middleware/rateLimiter');
 const User = require('./models/User');
 const Record = require('./models/Record');
+const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
+const mongoSanitize = require('express-mongo-sanitize');
 
 const app = express();
 
 // Security Middleware Configuration
-app.use(cors());
+app.use(helmet()); // Secure HTTP headers
+app.use(cors({
+  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  credentials: true,
+}));
 // Restrict incoming JSON payload size to 10kb to mitigate denial-of-service (DoS) payload attacks
 app.use(express.json({ limit: '10kb' }));
+app.use(cookieParser()); // Parse Cookie header and populate req.cookies
+app.use(mongoSanitize()); // Prevent NoSQL Injection attacks
 
 // Mount rate limiting specifically on authentication endpoints to prevent brute force & credential stuffing
 app.use('/api/auth', authRateLimiter);
