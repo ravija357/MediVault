@@ -31,10 +31,10 @@ export default function DashboardView({ activeRole, user, records, onAddRecord, 
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       
       {/* Role Header */}
-      <div className="glass-card p-6 md:p-8 mb-8 border-l-4 border-l-brand-500 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="glass-card p-6 md:p-8 mb-8 border-l-4 border-l-brand-500 flex flex-col md:flex-row md:items-center justify-between gap-6 animate-slide-up stagger-1">
         <div>
           <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700 mb-3 tracking-wide">
             Active Session: {user?.username}
@@ -62,7 +62,7 @@ export default function DashboardView({ activeRole, user, records, onAddRecord, 
       {activeRole === 'Doctor' && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
           
-          <div className="xl:col-span-6 glass-card p-6 sm:p-8">
+          <div className="xl:col-span-6 glass-card p-6 sm:p-8 animate-slide-up stagger-2">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-8 border-b border-slate-100 pb-4">
               <div className="flex items-center space-x-3">
                 <div className="p-2 bg-brand-50 rounded-lg text-brand-600">
@@ -130,8 +130,8 @@ export default function DashboardView({ activeRole, user, records, onAddRecord, 
 
           {/* AES-256-GCM Live Transformation Inspector */}
           {showInspector && (
-            <div className="xl:col-span-6 glass-card p-6 sm:p-8 bg-slate-900 border-none shadow-xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-32 bg-brand-500/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+            <div className="xl:col-span-6 glass-card p-6 sm:p-8 bg-slate-900 border-none shadow-xl relative overflow-hidden animate-slide-up stagger-3">
+              <div className="absolute top-0 right-0 p-32 bg-brand-500/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none animate-pulse-slow"></div>
               
               <div className="flex items-center space-x-3 mb-6 relative z-10">
                 <div className="p-2 bg-brand-500/20 rounded-lg text-brand-400 border border-brand-500/30">
@@ -183,17 +183,17 @@ export default function DashboardView({ activeRole, user, records, onAddRecord, 
 
       {/* PATIENT PORTAL */}
       {activeRole === 'Patient' && (
-        <div className="animate-slide-up">
+        <div className="animate-slide-up stagger-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <h3 className="text-xl font-bold text-slate-900">Your Decrypted Medical Records</h3>
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm">
-              <Unlock size={14} /> Auto-Decryption Active
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm animate-pop-in">
+              <Unlock size={14} className="animate-pulse-slow" /> Auto-Decryption Active
             </span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {records.map((rec, i) => (
-              <div key={i} className="glass-card hover:shadow-md transition-shadow duration-300 overflow-hidden flex flex-col">
+              <div key={i} className={`glass-card hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col animate-slide-up stagger-${(i % 3) + 2} hover:-translate-y-1`}>
                 <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                   <span className="text-xs font-mono text-slate-500 font-medium bg-slate-100 px-2 py-1 rounded">
                     ID: {rec.patientId.substring(0, 12)}...
@@ -237,17 +237,17 @@ export default function DashboardView({ activeRole, user, records, onAddRecord, 
 
       {/* ADMIN PORTAL */}
       {activeRole === 'Admin' && (
-        <div className="animate-slide-up">
+        <div className="animate-slide-up stagger-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <h3 className="text-xl font-bold text-slate-900">Security Telemetry & System Logs</h3>
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 shadow-sm">
-              <Activity size={14} /> Live Audit Stream
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 shadow-sm animate-pop-in">
+              <Activity size={14} className="animate-pulse-slow" /> Live Audit Stream
             </span>
           </div>
 
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
             
-            <div className="xl:col-span-8 glass-card p-6 sm:p-8">
+            <div className="xl:col-span-8 glass-card p-6 sm:p-8 animate-slide-up stagger-3">
               <h4 className="text-base font-bold text-slate-900 mb-6 flex items-center gap-3">
                 <div className="p-1.5 bg-purple-100 text-purple-600 rounded-md">
                   <ShieldCheck size={18} />

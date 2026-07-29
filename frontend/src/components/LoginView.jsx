@@ -43,14 +43,14 @@ export default function LoginView({ onLogin, rateLimitCount, setRateLimitCount }
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20 animate-fade-in">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         
         {/* Left Form Column */}
-        <div className="lg:col-span-5 glass-card p-8 sm:p-10">
+        <div className="lg:col-span-5 glass-card p-8 sm:p-10 animate-slide-up stagger-1">
           <div className="flex items-center space-x-4 mb-8">
-            <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-200">
-              <Lock size={24} />
+            <div className="flex-shrink-0 w-14 h-14 flex items-center justify-center rounded-2xl bg-gradient-to-br from-brand-50 to-brand-100 text-brand-600 shadow-sm border border-white">
+              <Lock size={26} className="animate-float" />
             </div>
             <div>
               <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Secure Access</h2>
@@ -69,9 +69,9 @@ export default function LoginView({ onLogin, rateLimitCount, setRateLimitCount }
           )}
 
           <form onSubmit={handleAuthSubmit} className="space-y-6">
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 animate-slide-up stagger-2">
               <label className="block text-sm font-semibold text-slate-700">Username</label>
-              <div className="relative">
+              <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                   <User size={18} />
                 </div>
@@ -86,9 +86,9 @@ export default function LoginView({ onLogin, rateLimitCount, setRateLimitCount }
               </div>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 animate-slide-up stagger-3">
               <label className="block text-sm font-semibold text-slate-700">Password</label>
-              <div className="relative">
+              <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                   <Key size={18} />
                 </div>
@@ -103,22 +103,27 @@ export default function LoginView({ onLogin, rateLimitCount, setRateLimitCount }
               </div>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 animate-slide-up stagger-4">
               <label className="block text-sm font-semibold text-slate-700">Select Role</label>
-              <select
-                className="input-field cursor-pointer font-medium"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-              >
-                <option value="Patient">Patient</option>
-                <option value="Doctor">Doctor</option>
-                <option value="Admin">Admin</option>
-              </select>
+              <div className="relative">
+                <select
+                  className="input-field cursor-pointer font-semibold text-slate-800 appearance-none"
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                >
+                  <option value="Patient">Patient</option>
+                  <option value="Doctor">Doctor</option>
+                  <option value="Admin">Admin</option>
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+                  <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                </div>
+              </div>
             </div>
 
             {/* Rate Limit Indicator */}
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl mt-8">
-              <div className="flex justify-between items-center mb-2">
+            <div className="p-5 bg-slate-50/80 backdrop-blur-sm border border-slate-200 rounded-xl mt-8 animate-slide-up stagger-5 shadow-inner">
+              <div className="flex justify-between items-center mb-3">
                 <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Rate Limit Window</span>
                 <span className={`text-sm font-bold ${rateLimitCount >= 10 ? 'text-rose-600' : 'text-brand-600'}`}>
                   {rateLimitCount} / 10 Attempts
@@ -132,7 +137,7 @@ export default function LoginView({ onLogin, rateLimitCount, setRateLimitCount }
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row gap-3 pt-4 animate-slide-up stagger-5">
               <button
                 type="submit"
                 className="btn-primary flex-1 py-3 text-base shadow-brand-500/30"
@@ -168,10 +173,12 @@ export default function LoginView({ onLogin, rateLimitCount, setRateLimitCount }
         {/* Right Info Column */}
         <div className="lg:col-span-7 flex flex-col gap-6 lg:mt-10">
           
-          <div className="glass-card p-8 border-l-4 border-l-brand-500">
+          <div className="glass-card p-8 border-l-4 border-l-brand-500 animate-slide-up stagger-3 group">
             <div className="flex items-center space-x-3 mb-4">
-              <Terminal size={22} className="text-brand-600" />
-              <h3 className="text-lg font-bold text-slate-900">Live Bcrypt Interception</h3>
+              <div className="p-2 bg-brand-50 rounded-lg group-hover:scale-110 transition-transform duration-300">
+                <Terminal size={22} className="text-brand-600" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900">Live Bcrypt Interception</h3>
             </div>
             <p className="text-sm text-slate-600 mb-6 leading-relaxed">
               When this form is submitted, the backend <code>userSchema.pre('save')</code> hook intercepts the plaintext password and hashes it using bcrypt (salt factor 12) before persistence.
@@ -189,9 +196,13 @@ export default function LoginView({ onLogin, rateLimitCount, setRateLimitCount }
             </div>
           </div>
 
-          <div className="glass-card p-8 bg-slate-850 text-white">
-            <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
-              <ShieldCheck className="text-brand-400" /> Enterprise Security Compliance
+          <div className="glass-card p-8 bg-slate-900 border-none shadow-[0_8px_30px_rgb(0,0,0,0.12)] text-white animate-slide-up stagger-4 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none animate-pulse-slow"></div>
+            <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-3 relative z-10">
+              <div className="p-2 bg-slate-800 rounded-lg border border-slate-700">
+                <ShieldCheck className="text-emerald-400" size={20} />
+              </div>
+               Enterprise Security Standard
             </h3>
             <ul className="space-y-4 text-sm text-slate-300">
               <li className="flex items-start gap-3">
