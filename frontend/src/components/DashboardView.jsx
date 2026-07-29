@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileText, Lock, Unlock, Plus, Activity, Eye, ShieldCheck, Database, AlertCircle, RefreshCw } from 'lucide-react';
+import { Lock, Unlock, Plus, Activity, Eye, ShieldCheck, Database, AlertCircle } from 'lucide-react';
 
 export default function DashboardView({ activeRole, user, records, onAddRecord, logs }) {
   const [patientId, setPatientId] = useState('65ab39c01f89d4e2a1b73011');

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, Key, ShieldAlert, CheckCircle2, Terminal, User } from 'lucide-react';
+import { Lock, Key, ShieldAlert, CheckCircle2, Terminal, User, ShieldCheck } from 'lucide-react';
 
 export default function LoginView({ onLogin, rateLimitCount, setRateLimitCount }) {
   const [username, setUsername] = useState('dr_jaiswal');

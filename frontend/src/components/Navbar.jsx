@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Activity, UserCheck, Lock, LogOut } from 'lucide-react';
+import { ShieldCheck, Activity, Lock, LogOut } from 'lucide-react';
 
 export default function Navbar({ activeRole, setActiveRole, isLoggedIn, onLogout, rateLimitCount }) {
   const roles = [
