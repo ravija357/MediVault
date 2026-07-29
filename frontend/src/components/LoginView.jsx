@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, Key, ShieldAlert, CheckCircle2, Terminal, AlertTriangle } from 'lucide-react';
+import { Lock, Key, ShieldAlert, CheckCircle2, Terminal, User } from 'lucide-react';
 
 export default function LoginView({ onLogin, rateLimitCount, setRateLimitCount }) {
   const [username, setUsername] = useState('dr_jaiswal');
@@ -8,32 +8,29 @@ export default function LoginView({ onLogin, rateLimitCount, setRateLimitCount }
   const [errorMsg, setErrorMsg] = useState(null);
   const [isSimulatingHash, setIsSimulatingHash] = useState(false);
 
-  // Simulate simulated bcrypt hash string based on password input
   const simulatedHash = password.length >= 8
     ? `$2b$12$eX8pZ9kR3mQ7wL2yV1nX5.oP4qE8rT6uI9wO3lK7jM5nB2vC4xZ8`
-    : 'Waiting for min 8 characters (Strict Schema)...';
+    : 'Waiting for min 8 characters...';
 
   const handleAuthSubmit = (e) => {
     e.preventDefault();
     setErrorMsg(null);
 
-    // Check rate limit threshold (max 5 requests per 15 minutes)
-    if (rateLimitCount >= 5) {
+    if (rateLimitCount >= 10) {
       setErrorMsg({
         status: 429,
-        message: 'HTTP 429 Too Many Requests: Too many authentication attempts from this IP address. To maintain system security, please try again after 15 minutes.',
+        message: 'Too many authentication attempts. Please try again after 15 minutes.',
       });
       return;
     }
 
-    // Increment attempt count to demonstrate rate-limiter behavior
     const newCount = rateLimitCount + 1;
     setRateLimitCount(newCount);
 
-    if (newCount >= 5) {
+    if (newCount >= 10) {
       setErrorMsg({
         status: 429,
-        message: 'HTTP 429 Too Many Requests: Rate limit threshold exceeded (5 attempts per 15m window). Next request blocked by backend/middleware/rateLimiter.js.',
+        message: 'Rate limit threshold exceeded. Access blocked by rateLimiter middleware.',
       });
       return;
     }
@@ -45,174 +42,183 @@ export default function LoginView({ onLogin, rateLimitCount, setRateLimitCount }
     }, 600);
   };
 
-  const handleResetRateLimit = () => {
-    setRateLimitCount(0);
-    setErrorMsg(null);
-  };
-
   return (
-    <div style={{ maxWidth: '1100px', margin: '3rem auto', padding: '0 1.5rem' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.1fr', gap: '2.5rem', alignItems: 'start' }}>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20 animate-fade-in">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         
-        {/* Left Card: Login & Rate Limit Tracker */}
-        <div className="glass-panel" style={{ padding: '2.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
-            <div style={{ background: 'rgba(6, 182, 212, 0.15)', padding: '0.6rem', borderRadius: '12px' }}>
-              <Lock size={24} color="#06B6D4" />
+        {/* Left Form Column */}
+        <div className="lg:col-span-5 glass-card p-8 sm:p-10">
+          <div className="flex items-center space-x-4 mb-8">
+            <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-200">
+              <Lock size={24} />
             </div>
             <div>
-              <h2 style={{ fontSize: '1.5rem', margin: 0 }}>Zero-Trust Auth Portal</h2>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Protected by express-rate-limit & Bcrypt Salt 12</p>
+              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Secure Access</h2>
+              <p className="text-sm font-medium text-slate-500 mt-1">Zero-Trust Authentication Portal</p>
             </div>
           </div>
 
           {errorMsg && (
-            <div className="animate-fade-in" style={{
-              background: 'rgba(244, 63, 94, 0.12)',
-              border: '1px solid rgba(244, 63, 94, 0.4)',
-              borderRadius: '10px',
-              padding: '1rem',
-              marginBottom: '1.5rem',
-              display: 'flex',
-              alignItems: 'start',
-              gap: '0.75rem',
-              color: '#FB7185'
-            }}>
-              <ShieldAlert size={22} style={{ flexShrink: 0, marginTop: '2px' }} />
+            <div className="animate-fade-in mb-8 flex items-start p-4 border border-rose-200 bg-rose-50 rounded-xl text-rose-700">
+              <ShieldAlert size={20} className="mt-0.5 mr-3 flex-shrink-0" />
               <div>
-                <strong style={{ display: 'block', fontSize: '0.9rem' }}>Security Action Triggered ({errorMsg.status})</strong>
-                <span style={{ fontSize: '0.85rem' }}>{errorMsg.message}</span>
+                <h4 className="text-sm font-semibold">Security Alert ({errorMsg.status})</h4>
+                <p className="text-sm mt-1 opacity-90">{errorMsg.message}</p>
               </div>
             </div>
           )}
 
-          <form onSubmit={handleAuthSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
-                Username (min 3 chars)
-              </label>
-              <input
-                type="text"
-                className="form-input"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-              />
+          <form onSubmit={handleAuthSubmit} className="space-y-6">
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-slate-700">Username</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <User size={18} />
+                </div>
+                <input
+                  type="text"
+                  className="input-field pl-10"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Enter your username"
+                  required
+                />
+              </div>
             </div>
 
-            <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
-                Password (min 8 chars for Bcrypt pre-save)
-              </label>
-              <input
-                type="password"
-                className="form-input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-slate-700">Password</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <Key size={18} />
+                </div>
+                <input
+                  type="password"
+                  className="input-field pl-10"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimum 8 characters"
+                  required
+                />
+              </div>
             </div>
 
-            <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
-                Select Role (Zero-Trust Access Control)
-              </label>
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-slate-700">Select Role</label>
               <select
-                className="form-input"
+                className="input-field cursor-pointer font-medium"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                style={{ cursor: 'pointer' }}
               >
-                <option value="Doctor">Doctor (Write Encrypted Records)</option>
-                <option value="Patient">Patient (View Decrypted History)</option>
-                <option value="Auditor">Auditor (Inspect Security Telemetry)</option>
+                <option value="Patient">Patient</option>
+                <option value="Doctor">Doctor</option>
+                <option value="Admin">Admin</option>
               </select>
             </div>
 
-            {/* Rate Limit Attempt Bar */}
-            <div style={{ background: 'rgba(15, 23, 42, 0.6)', padding: '0.85rem', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '0.4rem' }}>
-                <span style={{ color: 'var(--text-secondary)' }}>Auth Rate Limit Window (15m):</span>
-                <span style={{ color: rateLimitCount >= 5 ? '#FB7185' : '#22D3EE', fontWeight: 700 }}>
-                  {rateLimitCount} / 5 Attempts Used
+            {/* Rate Limit Indicator */}
+            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl mt-8">
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Rate Limit Window</span>
+                <span className={`text-sm font-bold ${rateLimitCount >= 10 ? 'text-rose-600' : 'text-brand-600'}`}>
+                  {rateLimitCount} / 10 Attempts
                 </span>
               </div>
-              <div style={{ width: '100%', height: '6px', background: 'rgba(255, 255, 255, 0.08)', borderRadius: '4px', overflow: 'hidden' }}>
-                <div style={{
-                  width: `${Math.min((rateLimitCount / 5) * 100, 100)}%`,
-                  height: '100%',
-                  background: rateLimitCount >= 5 ? '#F43F5E' : '#06B6D4',
-                  transition: 'width 0.3s ease, background 0.3s ease'
-                }} />
+              <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div 
+                  className={`h-full transition-all duration-500 ease-out ${rateLimitCount >= 10 ? 'bg-rose-500' : 'bg-brand-500'}`}
+                  style={{ width: `${Math.min((rateLimitCount / 10) * 100, 100)}%` }}
+                />
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <button
                 type="submit"
-                className="btn-primary"
-                style={{ flex: 1, padding: '0.85rem' }}
-                disabled={isSimulatingHash || rateLimitCount >= 5}
+                className="btn-primary flex-1 py-3 text-base shadow-brand-500/30"
+                disabled={isSimulatingHash || rateLimitCount >= 10}
               >
-                <Key size={18} />
-                {isSimulatingHash ? 'Intercepting & Hashing via Bcrypt...' : `Sign in as ${role}`}
+                {isSimulatingHash ? (
+                  <span className="flex items-center gap-2">
+                    <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Hashing...
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-2"><Lock size={18} /> Secure Sign In</span>
+                )}
               </button>
+              
               {rateLimitCount > 0 && (
                 <button
                   type="button"
-                  onClick={handleResetRateLimit}
-                  className="btn-secondary"
+                  onClick={() => { setRateLimitCount(0); setErrorMsg(null); }}
+                  className="btn-secondary py-3"
                   title="Simulate 15-minute window expiration"
-                  style={{ padding: '0.85rem' }}
                 >
-                  Reset Window
+                  Reset
                 </button>
               )}
             </div>
           </form>
         </div>
 
-        {/* Right Card: Security Telemetry & Bcrypt Interception Live Demo */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          <div className="glass-panel" style={{ padding: '2rem', borderLeft: '4px solid #06B6D4' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
-              <Terminal size={20} color="#06B6D4" />
-              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Live Bcrypt Salt-12 Interception</h3>
+        {/* Right Info Column */}
+        <div className="lg:col-span-7 flex flex-col gap-6 lg:mt-10">
+          
+          <div className="glass-card p-8 border-l-4 border-l-brand-500">
+            <div className="flex items-center space-x-3 mb-4">
+              <Terminal size={22} className="text-brand-600" />
+              <h3 className="text-lg font-bold text-slate-900">Live Bcrypt Interception</h3>
             </div>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1rem' }}>
-              When this form is submitted, Mongoose's <code>userSchema.pre('save')</code> hook intercepts your plaintext password before it ever touches MongoDB:
+            <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+              When this form is submitted, the backend <code>userSchema.pre('save')</code> hook intercepts the plaintext password and hashes it using bcrypt (salt factor 12) before persistence.
             </p>
-
-            <div style={{ background: '#0B0F19', padding: '1.25rem', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.08)', fontSize: '0.8rem', fontFamily: 'var(--font-mono)' }}>
-              <div style={{ color: '#64748B', marginBottom: '0.4rem' }}>// Intercepted Plaintext Input:</div>
-              <div style={{ color: '#FB7185', marginBottom: '1rem' }}>"{password || '...'}"</div>
-
-              <div style={{ color: '#64748B', marginBottom: '0.4rem' }}>// Transformed via bcrypt.hash(this.password, 12):</div>
-              <div style={{ color: '#34D399', wordBreak: 'break-all', lineHeight: 1.5 }}>
-                {simulatedHash}
+            <div className="bg-slate-900 p-5 rounded-xl border border-slate-800 shadow-inner overflow-hidden relative group">
+              <div className="font-mono text-xs sm:text-sm">
+                <div className="text-slate-500 mb-2">// Intercepted Plaintext Input:</div>
+                <div className="text-emerald-400 mb-5 break-all">"{password || '...'}"</div>
+                
+                <div className="text-slate-500 mb-2">// Transformed via bcrypt.hash(password, 12):</div>
+                <div className="text-brand-300 break-all leading-relaxed transition-opacity duration-300 opacity-90 group-hover:opacity-100">
+                  {simulatedHash}
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="glass-panel" style={{ padding: '2rem', background: 'rgba(15, 23, 42, 0.7)' }}>
-            <h3 style={{ fontSize: '1.05rem', marginBottom: '1rem', color: '#38BDF8' }}>Strict Assignment Rubric Compliance</h3>
-            <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', listStyle: 'none', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <CheckCircle2 size={16} color="#10B981" />
-                <span><strong>Mass Assignment Block:</strong> Mongoose <code>strict: 'throw'</code> rejects unexpected parameters.</span>
+          <div className="glass-card p-8 bg-slate-850 text-white">
+            <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+              <ShieldCheck className="text-brand-400" /> Enterprise Security Compliance
+            </h3>
+            <ul className="space-y-4 text-sm text-slate-300">
+              <li className="flex items-start gap-3">
+                <CheckCircle2 size={18} className="text-emerald-400 mt-0.5 flex-shrink-0" />
+                <div>
+                  <strong className="text-white block mb-0.5">Mass Assignment Block</strong>
+                  Mongoose <code>strict: 'throw'</code> rejects unexpected parameters protecting against injection attacks.
+                </div>
               </li>
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <CheckCircle2 size={16} color="#10B981" />
-                <span><strong>AES-256-GCM Field Encryption:</strong> Native <code>crypto</code> hook encrypts diagnosis notes at rest.</span>
+              <li className="flex items-start gap-3">
+                <CheckCircle2 size={18} className="text-emerald-400 mt-0.5 flex-shrink-0" />
+                <div>
+                  <strong className="text-white block mb-0.5">AES-256-GCM Encryption</strong>
+                  Native Node.js crypto hook encrypts sensitive diagnosis notes at rest in the database.
+                </div>
               </li>
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <CheckCircle2 size={16} color="#10B981" />
-                <span><strong>Global DB Caching:</strong> Prevents connection pooling fragmentation during local testing.</span>
+              <li className="flex items-start gap-3">
+                <CheckCircle2 size={18} className="text-emerald-400 mt-0.5 flex-shrink-0" />
+                <div>
+                  <strong className="text-white block mb-0.5">JWT & HTTP-Only Cookies</strong>
+                  Stateless authentication using 15-day access and refresh tokens secured via HTTP-only flags.
+                </div>
               </li>
             </ul>
           </div>
-        </div>
 
+        </div>
       </div>
     </div>
   );
