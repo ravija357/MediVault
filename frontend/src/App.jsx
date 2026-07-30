@@ -55,8 +55,14 @@ export default function App() {
     {
       title: 'Auth Endpoint Rate Limiter Monitored',
       time: '12 mins ago',
-      detail: 'express-rate-limit middleware actively guarding /api/auth endpoints against brute force attempts (max 5/15m).',
+      detail: 'express-rate-limit middleware actively guarding /api/auth endpoints against brute force attempts (max 10/15m with Account Lockout).',
       type: 'info',
+    },
+    {
+      title: 'Telehealth & Transaction Modules Loaded',
+      time: '15 mins ago',
+      detail: 'Appointment scheduling and secure Prescription payment processing are fully active and secured with RBAC.',
+      type: 'success',
     },
   ]);
 
