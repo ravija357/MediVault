@@ -23,10 +23,13 @@ app.use(cookieParser()); // Parse Cookie header and populate req.cookies
 app.use(mongoSanitize()); // Prevent NoSQL Injection attacks
 
 const authRoutes = require('./routes/authRoutes');
+const appointmentRoutes = require('./routes/appointmentRoutes');
 
 // Mount rate limiting specifically on authentication endpoints to prevent brute force & credential stuffing
 app.use('/api/auth', authRateLimiter);
 app.use('/api/auth', authRoutes);
+
+app.use('/api/appointments', appointmentRoutes);
 
 /**
  * Health Check and Security Configuration Status Endpoint
