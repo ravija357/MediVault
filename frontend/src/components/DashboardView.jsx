@@ -60,116 +60,121 @@ export default function DashboardView({ activeRole, user, records, onAddRecord, 
 
       {/* DOCTOR PORTAL */}
       {activeRole === 'Doctor' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: '2rem', alignItems: 'start' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: '2rem', alignItems: 'start' }}>
 
-          <div className="glass-panel" style={{ padding: '2rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <Plus size={20} color="#06B6D4" />
-                <h3 style={{ fontSize: '1.25rem', margin: 0 }}>Create New Medical Record</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowInspector(!showInspector)}
-                className="btn-secondary"
-                style={{ padding: '0.35rem 0.75rem', fontSize: '0.75rem' }}
-              >
-                <Eye size={14} /> {showInspector ? 'Hide' : 'Show'} AES-256-GCM Inspector
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmitRecord} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
-                  Patient Mongoose ObjectId (`ref: User`)
-                </label>
-                <input
-                  type="text"
-                  className="form-input"
-                  value={patientId}
-                  onChange={(e) => setPatientId(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
-                  Sensitive Diagnosis Notes (Will be encrypted using AES-256-GCM at rest)
-                </label>
-                <textarea
-                  className="form-input"
-                  rows="4"
-                  value={diagnosisNotes}
-                  onChange={(e) => setDiagnosisNotes(e.target.value)}
-                  required
-                  style={{ resize: 'vertical' }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
-                  Lab Status (Strict Enum Validation)
-                </label>
-                <select
-                  className="form-input"
-                  value={labStatus}
-                  onChange={(e) => setLabStatus(e.target.value)}
-                  style={{ cursor: 'pointer' }}
+            <div className="glass-panel" style={{ padding: '2rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                  <Plus size={20} color="#06B6D4" />
+                  <h3 style={{ fontSize: '1.25rem', margin: 0 }}>Create New Medical Record</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowInspector(!showInspector)}
+                  className="btn-secondary"
+                  style={{ padding: '0.35rem 0.75rem', fontSize: '0.75rem' }}
                 >
-                  <option value="Pending">Pending</option>
-                  <option value="Completed">Completed</option>
-                  <option value="Flagged">Flagged</option>
-                  <option value="Cancelled">Cancelled</option>
-                </select>
+                  <Eye size={14} /> {showInspector ? 'Hide' : 'Show'} AES-256-GCM Inspector
+                </button>
               </div>
 
-              <button type="submit" className="btn-primary" style={{ padding: '0.9rem', marginTop: '0.5rem' }}>
-                <Lock size={18} /> Encrypt & Save Record to MongoDB
-              </button>
-            </form>
-          </div>
-
-          {/* AES-256-GCM Live Transformation Inspector */}
-          {showInspector && (
-            <div className="glass-panel" style={{ padding: '2rem', background: 'rgba(11, 15, 25, 0.85)', border: '1px solid rgba(6, 182, 212, 0.3)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem', color: '#22D3EE' }}>
-                <Lock size={20} />
-                <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Live AES-256-GCM Transformation</h3>
-              </div>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
-                When you click <strong>Encrypt & Save</strong>, our native Node.js <code>crypto.createCipheriv</code> pre-save hook transforms your plaintext into this exact hex structure:
-              </p>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', fontSize: '0.8rem', fontFamily: 'var(--font-mono)' }}>
-                <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '1rem', borderRadius: '8px', borderLeft: '3px solid #38BDF8' }}>
-                  <div style={{ color: '#94A3B8', fontSize: '0.75rem', marginBottom: '0.25rem' }}>1. INITIALIZATION VECTOR (12 BYTES HEX):</div>
-                  <div style={{ color: '#38BDF8', fontWeight: 600 }}>{simulatedIv}</div>
+              <form onSubmit={handleSubmitRecord} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
+                    Patient Mongoose ObjectId (`ref: User`)
+                  </label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    value={patientId}
+                    onChange={(e) => setPatientId(e.target.value)}
+                    required
+                  />
                 </div>
 
-                <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '1rem', borderRadius: '8px', borderLeft: '3px solid #10B981' }}>
-                  <div style={{ color: '#94A3B8', fontSize: '0.75rem', marginBottom: '0.25rem' }}>2. AUTHENTICATION TAG (16 BYTES HEX):</div>
-                  <div style={{ color: '#10B981', fontWeight: 600 }}>{simulatedAuthTag}</div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
+                    Sensitive Diagnosis Notes (Will be encrypted using AES-256-GCM at rest)
+                  </label>
+                  <textarea
+                    className="form-input"
+                    rows="4"
+                    value={diagnosisNotes}
+                    onChange={(e) => setDiagnosisNotes(e.target.value)}
+                    required
+                    style={{ resize: 'vertical' }}
+                  />
                 </div>
 
-                <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '1rem', borderRadius: '8px', borderLeft: '3px solid #A855F7' }}>
-                  <div style={{ color: '#94A3B8', fontSize: '0.75rem', marginBottom: '0.25rem' }}>3. CIPHERTEXT (ENCRYPTED HEX):</div>
-                  <div style={{ color: '#C084FC', wordBreak: 'break-all', maxHeight: '120px', overflowY: 'auto', lineHeight: 1.5 }}>
-                    {simulatedCiphertext || '...'}
-                  </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
+                    Lab Status (Strict Enum Validation)
+                  </label>
+                  <select
+                    className="form-input"
+                    value={labStatus}
+                    onChange={(e) => setLabStatus(e.target.value)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <option value="Pending">Pending</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Flagged">Flagged</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
                 </div>
 
-                <div style={{ background: 'rgba(6, 182, 212, 0.1)', padding: '1rem', borderRadius: '8px', border: '1px dashed #06B6D4' }}>
-                  <div style={{ color: '#22D3EE', fontSize: '0.75rem', marginBottom: '0.4rem', fontWeight: 700 }}>FINAL MONGODB STORED STRING (iv:authTag:ciphertext):</div>
-                  <div style={{ color: '#F8FAFC', wordBreak: 'break-all', fontSize: '0.75rem', lineHeight: 1.6 }}>
-                    {fullEncryptedString}
-                  </div>
-                </div>
-              </div>
+                <button type="submit" className="btn-primary" style={{ padding: '0.9rem', marginTop: '0.5rem' }}>
+                  <Lock size={18} /> Encrypt & Save Record to MongoDB
+                </button>
+              </form>
             </div>
-          )}
+
+            {/* AES-256-GCM Live Transformation Inspector */}
+            {showInspector && (
+              <div className="glass-panel" style={{ padding: '2rem', background: 'rgba(11, 15, 25, 0.85)', border: '1px solid rgba(6, 182, 212, 0.3)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem', color: '#22D3EE' }}>
+                  <Lock size={20} />
+                  <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Live AES-256-GCM Transformation</h3>
+                </div>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
+                  When you click <strong>Encrypt & Save</strong>, our native Node.js <code>crypto.createCipheriv</code> pre-save hook transforms your plaintext into this exact hex structure:
+                </p>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', fontSize: '0.8rem', fontFamily: 'var(--font-mono)' }}>
+                  <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '1rem', borderRadius: '8px', borderLeft: '3px solid #38BDF8' }}>
+                    <div style={{ color: '#94A3B8', fontSize: '0.75rem', marginBottom: '0.25rem' }}>1. INITIALIZATION VECTOR (12 BYTES HEX):</div>
+                    <div style={{ color: '#38BDF8', fontWeight: 600 }}>{simulatedIv}</div>
+                  </div>
+
+                  <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '1rem', borderRadius: '8px', borderLeft: '3px solid #10B981' }}>
+                    <div style={{ color: '#94A3B8', fontSize: '0.75rem', marginBottom: '0.25rem' }}>2. AUTHENTICATION TAG (16 BYTES HEX):</div>
+                    <div style={{ color: '#10B981', fontWeight: 600 }}>{simulatedAuthTag}</div>
+                  </div>
+
+                  <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '1rem', borderRadius: '8px', borderLeft: '3px solid #A855F7' }}>
+                    <div style={{ color: '#94A3B8', fontSize: '0.75rem', marginBottom: '0.25rem' }}>3. CIPHERTEXT (ENCRYPTED HEX):</div>
+                    <div style={{ color: '#C084FC', wordBreak: 'break-all', maxHeight: '120px', overflowY: 'auto', lineHeight: 1.5 }}>
+                      {simulatedCiphertext || '...'}
+                    </div>
+                  </div>
+
+                  <div style={{ background: 'rgba(6, 182, 212, 0.1)', padding: '1rem', borderRadius: '8px', border: '1px dashed #06B6D4' }}>
+                    <div style={{ color: '#22D3EE', fontSize: '0.75rem', marginBottom: '0.4rem', fontWeight: 700 }}>FINAL MONGODB STORED STRING (iv:authTag:ciphertext):</div>
+                    <div style={{ color: '#F8FAFC', wordBreak: 'break-all', fontSize: '0.75rem', lineHeight: 1.6 }}>
+                      {fullEncryptedString}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Doctor Booking View Component */}
           <BookingView user={user} />
+
+          {/* Doctor Prescription View Component */}
+          <PrescriptionView user={user} />
 
         </div>
       )}
