@@ -168,6 +168,9 @@ export default function DashboardView({ activeRole, user, records, onAddRecord, 
             </div>
           )}
 
+          {/* Doctor Booking View Component */}
+          <BookingView user={user} />
+
         </div>
       )}
 
