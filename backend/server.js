@@ -24,12 +24,14 @@ app.use(mongoSanitize()); // Prevent NoSQL Injection attacks
 
 const authRoutes = require('./routes/authRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
+const prescriptionRoutes = require('./routes/prescriptionRoutes');
 
 // Mount rate limiting specifically on authentication endpoints to prevent brute force & credential stuffing
 app.use('/api/auth', authRateLimiter);
 app.use('/api/auth', authRoutes);
 
 app.use('/api/appointments', appointmentRoutes);
+app.use('/api/prescriptions', prescriptionRoutes);
 
 /**
  * Health Check and Security Configuration Status Endpoint
