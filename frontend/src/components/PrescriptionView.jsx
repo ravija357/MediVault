@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Pill, DollarSign, FileText, CheckCircle } from 'lucide-react';
+import { formatCurrency } from '../utils/formatCurrency';
 
 const PrescriptionView = ({ user }) => {
   const [prescriptions, setPrescriptions] = useState([]);
@@ -53,7 +54,7 @@ const PrescriptionView = ({ user }) => {
                     <FileText size={14} /> Dosage: {script.dosage}
                   </p>
                   <p className="text-slate-400 text-sm flex items-center gap-2">
-                    <DollarSign size={14} /> Amount: ${script.amount.toFixed(2)}
+                    <DollarSign size={14} /> Amount: {formatCurrency(script.amount)}
                   </p>
                 </div>
                 
