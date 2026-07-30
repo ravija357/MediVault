@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { FileText, Lock, Unlock, Plus, Activity, Eye, ShieldCheck, Database, AlertCircle, RefreshCw } from 'lucide-react';
+import BookingView from './BookingView';
+import PrescriptionView from './PrescriptionView';
 
 export default function DashboardView({ activeRole, user, records, onAddRecord, logs }) {
   const [patientId, setPatientId] = useState('65ab39c01f89d4e2a1b73011');
@@ -171,52 +173,61 @@ export default function DashboardView({ activeRole, user, records, onAddRecord, 
 
       {/* PATIENT PORTAL */}
       {activeRole === 'Patient' && (
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-            <h3 style={{ fontSize: '1.3rem', margin: 0 }}>Your Medical Records (Decrypted via Authorized Session)</h3>
-            <span className="badge badge-emerald">
-              <Unlock size={14} /> post(init) Hook Auto-Decryption Active
-            </span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+              <h3 style={{ fontSize: '1.3rem', margin: 0 }}>Your Medical Records (Decrypted via Authorized Session)</h3>
+              <span className="badge badge-emerald">
+                <Unlock size={14} /> post(init) Hook Auto-Decryption Active
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(450px, 1fr))', gap: '1.5rem' }}>
+              {records.map((rec, i) => (
+                <div key={i} className="glass-card-interactive" style={{ position: 'relative', overflow: 'hidden' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                    <span style={{ fontSize: '0.8rem', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>
+                      Patient ID: {rec.patientId.substring(0, 12)}...
+                    </span>
+                    <span className={`badge ${rec.labStatus === 'Completed' ? 'badge-emerald' :
+                      rec.labStatus === 'Flagged' ? 'badge-rose' : 'badge-cyan'
+                      }`}>
+                      {rec.labStatus}
+                    </span>
+                  </div>
+
+                  <div style={{ marginBottom: '1.25rem' }}>
+                    <div style={{ fontSize: '0.75rem', color: '#10B981', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.3rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <Unlock size={12} /> Decrypted Plaintext View:
+                    </div>
+                    <p style={{ fontSize: '0.95rem', color: 'var(--text-primary)', lineHeight: 1.6, background: 'rgba(16, 185, 129, 0.06)', padding: '0.85rem', borderRadius: '8px', borderLeft: '3px solid #10B981' }}>
+                      {rec.diagnosisNotes}
+                    </p>
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: '0.7rem', color: '#A855F7', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.3rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <Lock size={12} /> Encrypted Payload Stored in MongoDB:
+                    </div>
+                    <div style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', background: '#0B0F19', padding: '0.75rem', borderRadius: '6px', wordBreak: 'break-all', maxHeight: '70px', overflowY: 'auto', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                      {rec.encryptedPayload || `${simulatedIv}:${simulatedAuthTag}:${simulatedCiphertext}`}
+                    </div>
+                  </div>
+
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '1rem', textAlign: 'right' }}>
+                    Timestamp: {rec.timestamp || 'Just now'}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
+          
+          {/* Booking View Component */}
+          <BookingView user={user} />
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(450px, 1fr))', gap: '1.5rem' }}>
-            {records.map((rec, i) => (
-              <div key={i} className="glass-card-interactive" style={{ position: 'relative', overflow: 'hidden' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
-                  <span style={{ fontSize: '0.8rem', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>
-                    Patient ID: {rec.patientId.substring(0, 12)}...
-                  </span>
-                  <span className={`badge ${rec.labStatus === 'Completed' ? 'badge-emerald' :
-                    rec.labStatus === 'Flagged' ? 'badge-rose' : 'badge-cyan'
-                    }`}>
-                    {rec.labStatus}
-                  </span>
-                </div>
-
-                <div style={{ marginBottom: '1.25rem' }}>
-                  <div style={{ fontSize: '0.75rem', color: '#10B981', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.3rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                    <Unlock size={12} /> Decrypted Plaintext View:
-                  </div>
-                  <p style={{ fontSize: '0.95rem', color: 'var(--text-primary)', lineHeight: 1.6, background: 'rgba(16, 185, 129, 0.06)', padding: '0.85rem', borderRadius: '8px', borderLeft: '3px solid #10B981' }}>
-                    {rec.diagnosisNotes}
-                  </p>
-                </div>
-
-                <div>
-                  <div style={{ fontSize: '0.7rem', color: '#A855F7', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.3rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                    <Lock size={12} /> Encrypted Payload Stored in MongoDB:
-                  </div>
-                  <div style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', background: '#0B0F19', padding: '0.75rem', borderRadius: '6px', wordBreak: 'break-all', maxHeight: '70px', overflowY: 'auto', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
-                    {rec.encryptedPayload || `${simulatedIv}:${simulatedAuthTag}:${simulatedCiphertext}`}
-                  </div>
-                </div>
-
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '1rem', textAlign: 'right' }}>
-                  Timestamp: {rec.timestamp || 'Just now'}
-                </div>
-              </div>
-            ))}
-          </div>
+          {/* Prescription View Component */}
+          <PrescriptionView user={user} />
+          
         </div>
       )}
 
