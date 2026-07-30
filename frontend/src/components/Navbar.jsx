@@ -1,70 +1,79 @@
 import React from 'react';
-import { ShieldCheck, Activity, Lock, LogOut } from 'lucide-react';
+import { ShieldCheck, Activity, UserCheck, Lock, LogOut } from 'lucide-react';
 
 export default function Navbar({ activeRole, setActiveRole, isLoggedIn, onLogout, rateLimitCount }) {
   const roles = [
-    { id: 'Doctor', label: 'Doctor Portal' },
-    { id: 'Patient', label: 'Patient Portal' },
-    { id: 'Admin', label: 'Admin Logs' },
+    { id: 'Doctor', label: 'Doctor Portal', color: 'badge-cyan' },
+    { id: 'Patient', label: 'Patient Portal', color: 'badge-emerald' },
+    { id: 'Auditor', label: 'Auditor Logs', color: 'badge-purple' },
   ];
 
   return (
-    <header className="bg-primary-950 border-b border-primary-900 shadow-sm sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-14">
-          
-          {/* Brand */}
-          <div className="flex items-center space-x-6">
-            <div className="flex items-center space-x-2">
-              <ShieldCheck size={22} className="text-primary-400" />
-              <h1 className="text-lg font-bold text-white tracking-wide">MediVault</h1>
-            </div>
+    <header className="glass-panel" style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: 0, padding: '1rem 2rem', position: 'sticky', top: 0, zIndex: 50 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', maxWidth: '1400px', margin: '0 auto' }}>
 
-            <div className="hidden md:flex items-center space-x-3 border-l border-primary-800 pl-6">
-              <span className="badge badge-green bg-green-500/10 text-green-400 ring-green-500/20">
-                <Activity size={12} className="mr-1" /> Connected
-              </span>
-              <span className="badge badge-gray bg-slate-800 text-slate-300 ring-slate-700">
-                <Lock size={12} className="mr-1" /> AES-256-GCM
-              </span>
+        {/* Brand & Zero-Trust Badge */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <div style={{ background: 'rgba(6, 182, 212, 0.2)', padding: '0.5rem', borderRadius: '10px', border: '1px solid rgba(6, 182, 212, 0.4)' }}>
+              <ShieldCheck size={24} color="#06B6D4" />
+            </div>
+            <div>
+              <h1 style={{ fontSize: '1.4rem', margin: 0 }} className="gradient-text-cyan">MediVault</h1>
+              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', margin: 0 }}>Zero-Trust Medical Architecture</p>
             </div>
           </div>
 
-          {/* Role Selector & Navigation */}
-          {isLoggedIn && (
-            <div className="flex items-center space-x-6">
-              <div className="hidden lg:flex items-center bg-primary-900 p-0.5 rounded-md border border-primary-800">
-                {roles.map((r) => (
-                  <button
-                    key={r.id}
-                    onClick={() => setActiveRole(r.id)}
-                    className={`px-3 py-1 text-sm font-medium rounded-sm transition-colors duration-150 ${
-                      activeRole === r.id
-                        ? 'bg-white text-primary-900 shadow-sm'
-                        : 'text-slate-300 hover:text-white hover:bg-primary-800'
-                    }`}
-                  >
-                    {r.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex items-center space-x-4 border-l border-primary-800 pl-6">
-                <div className="text-right hidden sm:block">
-                  <div className="text-sm font-semibold text-white">{activeRole}</div>
-                  <div className="text-[11px] text-slate-400 font-medium tracking-wide">Rate Limit: {rateLimitCount}/10</div>
-                </div>
-                <button
-                  onClick={onLogout}
-                  className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-sm font-medium text-slate-200 bg-primary-800 border border-primary-700 rounded-md hover:bg-primary-700 hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-primary-950 focus:ring-primary-500"
-                  title="Secure Logout"
-                >
-                  <LogOut size={14} /> <span className="hidden sm:inline">Logout</span>
-                </button>
-              </div>
-            </div>
-          )}
+          <span className="badge badge-emerald" style={{ marginLeft: '0.5rem' }}>
+            <Activity size={12} /> API status: Connected (Port 5000)
+          </span>
+          <span className="badge badge-cyan">
+            <Lock size={12} /> AES-256-GCM / Bcrypt Salt 12
+          </span>
         </div>
+
+        {/* Role Selector & Navigation */}
+        {isLoggedIn && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+            <div style={{ display: 'flex', background: 'rgba(15, 23, 42, 0.8)', padding: '0.25rem', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              {roles.map((r) => (
+                <button
+                  key={r.id}
+                  onClick={() => setActiveRole(r.id)}
+                  style={{
+                    background: activeRole === r.id ? 'rgba(6, 182, 212, 0.2)' : 'transparent',
+                    color: activeRole === r.id ? '#22D3EE' : 'var(--text-secondary)',
+                    border: activeRole === r.id ? '1px solid rgba(6, 182, 212, 0.4)' : '1px solid transparent',
+                    padding: '0.45rem 1rem',
+                    borderRadius: '8px',
+                    fontFamily: 'var(--font-heading)',
+                    fontWeight: 600,
+                    fontSize: '0.85rem',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <div style={{ textAlign: 'right', fontSize: '0.8rem' }}>
+                <div style={{ color: 'var(--text-primary)', fontWeight: 600 }}>Role: {activeRole}</div>
+                <div style={{ color: 'var(--text-muted)' }}>Rate Limit: {rateLimitCount}/5 attempts</div>
+              </div>
+              <button
+                onClick={onLogout}
+                className="btn-secondary"
+                style={{ padding: '0.45rem 0.8rem', fontSize: '0.85rem' }}
+                title="Secure Logout"
+              >
+                <LogOut size={16} /> Logout
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </header>
   );

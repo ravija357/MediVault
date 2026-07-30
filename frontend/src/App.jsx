@@ -5,9 +5,10 @@ import DashboardView from './components/DashboardView';
 
 export default function App() {
   const [activeRole, setActiveRole] = useState('Doctor');
-  const [user, setUser] = useState(null);
-  const [rateLimitCount, setRateLimitCount] = useState(1);
+  const [user, setUser] = useState(null); // null means showing login view
+  const [rateLimitCount, setRateLimitCount] = useState(1); // Start at 1 attempt shown for demonstration
 
+  // Sample records simulating Mongoose post('init') / post('find') auto-decrypted data
   const [records, setRecords] = useState([
     {
       patientId: '65ab39c01f89d4e2a1b73011',
@@ -42,7 +43,7 @@ export default function App() {
     {
       title: 'StrictModeError: Mass Assignment Attempt Rejected',
       time: '2 mins ago',
-      detail: "Mongoose strict: 'throw' blocked an injection attempt containing unmapped parameter adminOverride: true.",
+      detail: "Mongoose strict: 'throw' blocked an injection attempt containing unmapped parameter `adminOverride: true`.",
       type: 'success',
     },
     {
@@ -54,7 +55,7 @@ export default function App() {
     {
       title: 'Auth Endpoint Rate Limiter Monitored',
       time: '12 mins ago',
-      detail: 'express-rate-limit middleware actively guarding /api/auth endpoints against brute force attempts (max 10/15m).',
+      detail: 'express-rate-limit middleware actively guarding /api/auth endpoints against brute force attempts (max 5/15m).',
       type: 'info',
     },
   ]);
@@ -62,11 +63,12 @@ export default function App() {
   const handleLogin = (authData) => {
     setUser(authData);
     setActiveRole(authData.role);
+    // Add audit log entry
     setLogs((prev) => [
       {
         title: `Authorized Login Session Established (${authData.role})`,
         time: 'Just now',
-        detail: `User ${authData.username} authenticated securely with HTTP-only cookies and bcrypt salt 12 verification.`,
+        detail: `User ${authData.username} authenticated cleanly under bcrypt salt factor 12 verification.`,
         type: 'success',
       },
       ...prev,
@@ -81,7 +83,7 @@ export default function App() {
     setRecords((prev) => [newRec, ...prev]);
     setLogs((prev) => [
       {
-        title: 'AES-256-GCM Ciphertext Stored',
+        title: 'AES-256-GCM Ciphertext Stored in MongoDB',
         time: 'Just now',
         detail: `Pre-save hook encrypted record for Patient ${newRec.patientId.substring(0, 10)}... with IV ${newRec.encryptedPayload.split(':')[0]}`,
         type: 'info',
@@ -91,7 +93,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Navbar
         activeRole={activeRole}
         setActiveRole={setActiveRole}
@@ -100,7 +102,7 @@ export default function App() {
         rateLimitCount={rateLimitCount}
       />
 
-      <main className="flex-1 flex flex-col">
+      <main style={{ flex: 1 }}>
         {!user ? (
           <LoginView
             onLogin={handleLogin}

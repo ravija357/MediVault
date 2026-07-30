@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, Unlock, Plus, Activity, Eye, ShieldCheck, Database, AlertCircle } from 'lucide-react';
+import { FileText, Lock, Unlock, Plus, Activity, Eye, ShieldCheck, Database, AlertCircle, RefreshCw } from 'lucide-react';
 
 export default function DashboardView({ activeRole, user, records, onAddRecord, logs }) {
   const [patientId, setPatientId] = useState('65ab39c01f89d4e2a1b73011');
@@ -7,6 +7,7 @@ export default function DashboardView({ activeRole, user, records, onAddRecord, 
   const [labStatus, setLabStatus] = useState('Pending');
   const [showInspector, setShowInspector] = useState(true);
 
+  // Generate simulated AES-256-GCM structured string (iv:authTag:ciphertext) for live inspection
   const simulatedIv = '5437b08777e9d59698165f7f';
   const simulatedAuthTag = 'f7f373c88e88797ab7551029384756ad';
   const simulatedCiphertext = Array.from(diagnosisNotes || '')
@@ -30,57 +31,59 @@ export default function DashboardView({ activeRole, user, records, onAddRecord, 
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      
+    <div style={{ maxWidth: '1400px', margin: '2rem auto', padding: '0 2rem' }}>
+
       {/* Role Header */}
-      <div className="pro-card p-6 border-l-4 border-l-primary-600 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="glass-panel" style={{ padding: '1.75rem 2.25rem', marginBottom: '2rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderLeft: '4px solid #06B6D4' }}>
         <div>
-          <span className="badge badge-blue mb-3">
-            Session active: {user?.username}
-          </span>
-          <h2 className="text-xl font-bold text-slate-900 mb-1.5">
-            {activeRole === 'Doctor' && 'Medical Record Entry'}
-            {activeRole === 'Patient' && 'Authorized Health History'}
-            {activeRole === 'Admin' && 'System Telemetry Logs'}
+          <span className="badge badge-cyan" style={{ marginBottom: '0.5rem' }}>Active Session: {user?.username}</span>
+          <h2 style={{ fontSize: '1.6rem', margin: '0.2rem 0' }}>
+            {activeRole === 'Doctor' && 'Doctor Portal | Encrypted Medical Record Entry'}
+            {activeRole === 'Patient' && 'Patient Portal | Authorized Plaintext Decryption View'}
+            {activeRole === 'Auditor' && 'Auditor Portal | Zero-Trust Telemetry & Schema Compliance Logs'}
           </h2>
-          <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
-            {activeRole === 'Doctor' && 'Sensitive diagnosis notes are transformed via AES-256-GCM before storage.'}
-            {activeRole === 'Patient' && 'Mongoose post-hooks automatically verify and decrypt ciphertext upon authorized retrieval.'}
-            {activeRole === 'Admin' && 'Monitoring schema violations, database connection pool health, and endpoint rate limiting.'}
+          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: 0 }}>
+            {activeRole === 'Doctor' && 'Intercepts and transforms sensitive diagnosis notes via AES-256-GCM pre-save Mongoose hook.'}
+            {activeRole === 'Patient' && 'Triggers Mongoose post(init) and post(find) hooks to automatically verify and decrypt ciphertext.'}
+            {activeRole === 'Auditor' && 'Monitors Mongoose strict: throw violations, global DB caching pool health, and rate limit attempts.'}
           </p>
         </div>
-        <div className="md:text-right hidden md:block">
-          <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Database Layer</div>
-          <div className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 bg-slate-100 px-3 py-1.5 rounded border border-slate-200">
-            <Database size={14} className="text-slate-500" /> Mongoose Driver
+        <div style={{ textAlign: 'right' }}>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Database Driver</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#34D399', fontWeight: 600 }}>
+            <Database size={16} /> Mongoose Global Caching Pool
           </div>
         </div>
       </div>
 
       {/* DOCTOR PORTAL */}
       {activeRole === 'Doctor' && (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 items-start">
-          
-          <div className="pro-card p-6">
-            <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
-              <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                <Plus size={18} className="text-primary-600" /> Create Record
-              </h3>
+        <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: '2rem', alignItems: 'start' }}>
+
+          <div className="glass-panel" style={{ padding: '2rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                <Plus size={20} color="#06B6D4" />
+                <h3 style={{ fontSize: '1.25rem', margin: 0 }}>Create New Medical Record</h3>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowInspector(!showInspector)}
-                className="text-xs font-medium text-slate-500 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 rounded-md border border-slate-200 transition-colors"
+                className="btn-secondary"
+                style={{ padding: '0.35rem 0.75rem', fontSize: '0.75rem' }}
               >
-                {showInspector ? 'Hide' : 'Show'} Inspector
+                <Eye size={14} /> {showInspector ? 'Hide' : 'Show'} AES-256-GCM Inspector
               </button>
             </div>
 
-            <form onSubmit={handleSubmitRecord} className="space-y-4">
+            <form onSubmit={handleSubmitRecord} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Patient ID (ObjectId ref)</label>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
+                  Patient Mongoose ObjectId (`ref: User`)
+                </label>
                 <input
                   type="text"
-                  className="input-field font-mono text-sm text-slate-700"
+                  className="form-input"
                   value={patientId}
                   onChange={(e) => setPatientId(e.target.value)}
                   required
@@ -88,26 +91,28 @@ export default function DashboardView({ activeRole, user, records, onAddRecord, 
               </div>
 
               <div>
-                <label className="flex items-center justify-between text-sm font-medium text-slate-700 mb-1">
-                  <span>Diagnosis Notes</span>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
-                    <Lock size={10} /> Encrypted
-                  </span>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
+                  Sensitive Diagnosis Notes (Will be encrypted using AES-256-GCM at rest)
                 </label>
                 <textarea
-                  className="input-field resize-y min-h-[100px]"
+                  className="form-input"
+                  rows="4"
                   value={diagnosisNotes}
                   onChange={(e) => setDiagnosisNotes(e.target.value)}
                   required
+                  style={{ resize: 'vertical' }}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Lab Status</label>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
+                  Lab Status (Strict Enum Validation)
+                </label>
                 <select
-                  className="input-field"
+                  className="form-input"
                   value={labStatus}
                   onChange={(e) => setLabStatus(e.target.value)}
+                  style={{ cursor: 'pointer' }}
                 >
                   <option value="Pending">Pending</option>
                   <option value="Completed">Completed</option>
@@ -116,45 +121,44 @@ export default function DashboardView({ activeRole, user, records, onAddRecord, 
                 </select>
               </div>
 
-              <div className="pt-2">
-                <button type="submit" className="btn-primary w-full py-2.5">
-                  <Lock size={16} className="mr-2" /> Save to Database
-                </button>
-              </div>
+              <button type="submit" className="btn-primary" style={{ padding: '0.9rem', marginTop: '0.5rem' }}>
+                <Lock size={18} /> Encrypt & Save Record to MongoDB
+              </button>
             </form>
           </div>
 
+          {/* AES-256-GCM Live Transformation Inspector */}
           {showInspector && (
-            <div className="pro-card bg-slate-900 border-slate-800 p-6 animate-fade-in">
-              <h3 className="text-base font-semibold text-white mb-4 flex items-center gap-2">
-                <Lock size={18} className="text-slate-400" /> AES-256-GCM Transformation
-              </h3>
-              
-              <p className="text-sm text-slate-400 mb-6">
-                Pre-save hook structure mapping (iv : authTag : ciphertext):
+            <div className="glass-panel" style={{ padding: '2rem', background: 'rgba(11, 15, 25, 0.85)', border: '1px solid rgba(6, 182, 212, 0.3)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem', color: '#22D3EE' }}>
+                <Lock size={20} />
+                <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Live AES-256-GCM Transformation</h3>
+              </div>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
+                When you click <strong>Encrypt & Save</strong>, our native Node.js <code>crypto.createCipheriv</code> pre-save hook transforms your plaintext into this exact hex structure:
               </p>
 
-              <div className="space-y-3 font-mono text-xs">
-                <div className="bg-slate-800 p-3 rounded border border-slate-700">
-                  <div className="text-slate-500 mb-1">1. INITIALIZATION VECTOR (12 BYTES):</div>
-                  <div className="text-blue-400 break-all">{simulatedIv}</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', fontSize: '0.8rem', fontFamily: 'var(--font-mono)' }}>
+                <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '1rem', borderRadius: '8px', borderLeft: '3px solid #38BDF8' }}>
+                  <div style={{ color: '#94A3B8', fontSize: '0.75rem', marginBottom: '0.25rem' }}>1. INITIALIZATION VECTOR (12 BYTES HEX):</div>
+                  <div style={{ color: '#38BDF8', fontWeight: 600 }}>{simulatedIv}</div>
                 </div>
 
-                <div className="bg-slate-800 p-3 rounded border border-slate-700">
-                  <div className="text-slate-500 mb-1">2. AUTHENTICATION TAG (16 BYTES):</div>
-                  <div className="text-green-400 break-all">{simulatedAuthTag}</div>
+                <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '1rem', borderRadius: '8px', borderLeft: '3px solid #10B981' }}>
+                  <div style={{ color: '#94A3B8', fontSize: '0.75rem', marginBottom: '0.25rem' }}>2. AUTHENTICATION TAG (16 BYTES HEX):</div>
+                  <div style={{ color: '#10B981', fontWeight: 600 }}>{simulatedAuthTag}</div>
                 </div>
 
-                <div className="bg-slate-800 p-3 rounded border border-slate-700">
-                  <div className="text-slate-500 mb-1">3. CIPHERTEXT:</div>
-                  <div className="text-purple-400 break-all max-h-[100px] overflow-y-auto">
+                <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '1rem', borderRadius: '8px', borderLeft: '3px solid #A855F7' }}>
+                  <div style={{ color: '#94A3B8', fontSize: '0.75rem', marginBottom: '0.25rem' }}>3. CIPHERTEXT (ENCRYPTED HEX):</div>
+                  <div style={{ color: '#C084FC', wordBreak: 'break-all', maxHeight: '120px', overflowY: 'auto', lineHeight: 1.5 }}>
                     {simulatedCiphertext || '...'}
                   </div>
                 </div>
 
-                <div className="bg-slate-950 p-4 rounded border border-slate-700 mt-4">
-                  <div className="text-slate-500 font-bold mb-2">FINAL STORED PAYLOAD:</div>
-                  <div className="text-slate-300 break-all leading-relaxed">
+                <div style={{ background: 'rgba(6, 182, 212, 0.1)', padding: '1rem', borderRadius: '8px', border: '1px dashed #06B6D4' }}>
+                  <div style={{ color: '#22D3EE', fontSize: '0.75rem', marginBottom: '0.4rem', fontWeight: 700 }}>FINAL MONGODB STORED STRING (iv:authTag:ciphertext):</div>
+                  <div style={{ color: '#F8FAFC', wordBreak: 'break-all', fontSize: '0.75rem', lineHeight: 1.6 }}>
                     {fullEncryptedString}
                   </div>
                 </div>
@@ -167,51 +171,48 @@ export default function DashboardView({ activeRole, user, records, onAddRecord, 
 
       {/* PATIENT PORTAL */}
       {activeRole === 'Patient' && (
-        <div className="animate-slide-in">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-bold text-slate-900">Your Records</h3>
-            <span className="badge badge-green bg-green-50">
-              <Unlock size={12} className="mr-1" /> Auto-Decrypted
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+            <h3 style={{ fontSize: '1.3rem', margin: 0 }}>Your Medical Records (Decrypted via Authorized Session)</h3>
+            <span className="badge badge-emerald">
+              <Unlock size={14} /> post(init) Hook Auto-Decryption Active
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(450px, 1fr))', gap: '1.5rem' }}>
             {records.map((rec, i) => (
-              <div key={i} className="pro-card flex flex-col">
-                <div className="px-5 py-3 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                  <span className="text-xs font-mono text-slate-600 font-medium">
-                    {rec.patientId.substring(0, 12)}...
+              <div key={i} className="glass-card-interactive" style={{ position: 'relative', overflow: 'hidden' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                  <span style={{ fontSize: '0.8rem', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>
+                    Patient ID: {rec.patientId.substring(0, 12)}...
                   </span>
-                  <span className={`badge ${
-                    rec.labStatus === 'Completed' ? 'badge-green' :
-                    rec.labStatus === 'Flagged' ? 'badge-red' : 'badge-blue'
-                  }`}>
+                  <span className={`badge ${rec.labStatus === 'Completed' ? 'badge-emerald' :
+                    rec.labStatus === 'Flagged' ? 'badge-rose' : 'badge-cyan'
+                    }`}>
                     {rec.labStatus}
                   </span>
                 </div>
 
-                <div className="p-5 flex-1">
-                  <div className="mb-5">
-                    <div className="text-xs font-bold text-slate-900 uppercase mb-2 flex items-center gap-1.5">
-                      <Unlock size={12} className="text-green-600" /> Decrypted Notes
-                    </div>
-                    <p className="text-sm text-slate-700 leading-relaxed bg-slate-50 p-3 rounded border border-slate-100">
-                      {rec.diagnosisNotes}
-                    </p>
+                <div style={{ marginBottom: '1.25rem' }}>
+                  <div style={{ fontSize: '0.75rem', color: '#10B981', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.3rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <Unlock size={12} /> Decrypted Plaintext View:
                   </div>
+                  <p style={{ fontSize: '0.95rem', color: 'var(--text-primary)', lineHeight: 1.6, background: 'rgba(16, 185, 129, 0.06)', padding: '0.85rem', borderRadius: '8px', borderLeft: '3px solid #10B981' }}>
+                    {rec.diagnosisNotes}
+                  </p>
+                </div>
 
-                  <div>
-                    <div className="text-xs font-bold text-slate-900 uppercase mb-2 flex items-center gap-1.5">
-                      <Lock size={12} className="text-slate-400" /> Raw Ciphertext
-                    </div>
-                    <div className="text-[11px] font-mono text-slate-500 bg-slate-50 p-3 rounded break-all border border-slate-100">
-                      {rec.encryptedPayload || `${simulatedIv}:${simulatedAuthTag}:${simulatedCiphertext}`}
-                    </div>
+                <div>
+                  <div style={{ fontSize: '0.7rem', color: '#A855F7', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.3rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <Lock size={12} /> Encrypted Payload Stored in MongoDB:
+                  </div>
+                  <div style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', background: '#0B0F19', padding: '0.75rem', borderRadius: '6px', wordBreak: 'break-all', maxHeight: '70px', overflowY: 'auto', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                    {rec.encryptedPayload || `${simulatedIv}:${simulatedAuthTag}:${simulatedCiphertext}`}
                   </div>
                 </div>
 
-                <div className="px-5 py-3 border-t border-slate-100 text-xs text-slate-500 bg-slate-50 text-right">
-                  {rec.timestamp || 'Just now'}
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '1rem', textAlign: 'right' }}>
+                  Timestamp: {rec.timestamp || 'Just now'}
                 </div>
               </div>
             ))}
@@ -219,69 +220,87 @@ export default function DashboardView({ activeRole, user, records, onAddRecord, 
         </div>
       )}
 
-      {/* ADMIN PORTAL */}
-      {activeRole === 'Admin' && (
-        <div className="animate-slide-in">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-bold text-slate-900">Security Telemetry</h3>
-            <span className="badge badge-gray bg-white border border-slate-200">
-              <Activity size={12} className="mr-1 text-slate-500" /> Live Audit Stream
+      {/* AUDITOR PORTAL */}
+      {activeRole === 'Auditor' && (
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+            <h3 style={{ fontSize: '1.3rem', margin: 0 }}>Zero-Trust Security Telemetry & System Logs</h3>
+            <span className="badge badge-purple">
+              <Activity size={14} /> Strict Schema & Rate Limiter Audit Stream
             </span>
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            
-            <div className="xl:col-span-2 pro-card p-6">
-              <h4 className="text-base font-semibold text-slate-900 mb-4">Event Logs</h4>
+          <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 0.7fr', gap: '2rem' }}>
 
-              <div className="space-y-3">
+            <div className="glass-panel" style={{ padding: '1.75rem' }}>
+              <h4 style={{ fontSize: '1.1rem', marginBottom: '1.25rem', color: '#C084FC', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <ShieldCheck size={18} /> Real-Time Security Enforcement Events
+              </h4>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
                 {logs.map((log, index) => (
-                  <div key={index} className="flex items-start gap-4 p-4 rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors">
-                    <div className={`p-1.5 rounded flex-shrink-0 ${
-                      log.type === 'alert' ? 'bg-red-50 text-red-600' :
-                      log.type === 'success' ? 'bg-green-50 text-green-600' : 'bg-blue-50 text-blue-600'
-                    }`}>
-                      <Activity size={16} />
+                  <div key={index} style={{
+                    background: 'rgba(15, 23, 42, 0.7)',
+                    padding: '1rem',
+                    borderRadius: '10px',
+                    border: '1px solid rgba(255, 255, 255, 0.06)',
+                    display: 'flex',
+                    alignItems: 'start',
+                    gap: '0.85rem'
+                  }}>
+                    <div style={{
+                      padding: '0.4rem',
+                      borderRadius: '8px',
+                      background: log.type === 'alert' ? 'rgba(244, 63, 94, 0.15)' :
+                        log.type === 'success' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(6, 182, 212, 0.15)',
+                      color: log.type === 'alert' ? '#FB7185' :
+                        log.type === 'success' ? '#34D399' : '#22D3EE'
+                    }}>
+                      <Activity size={18} />
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex justify-between items-center mb-0.5">
-                        <strong className="text-sm font-semibold text-slate-900 truncate">{log.title}</strong>
-                        <span className="text-xs text-slate-500 whitespace-nowrap ml-2">{log.time}</span>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.2rem' }}>
+                        <strong style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>{log.title}</strong>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{log.time}</span>
                       </div>
-                      <p className="text-sm text-slate-600">{log.detail}</p>
+                      <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>{log.detail}</p>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="xl:col-span-1 flex flex-col gap-6">
-              <div className="pro-card p-5">
-                <h4 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                  <Database size={14} className="text-slate-500" /> Database Status
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              <div className="glass-panel" style={{ padding: '1.75rem' }}>
+                <h4 style={{ fontSize: '1.05rem', marginBottom: '1rem', color: '#38BDF8', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <Database size={18} /> Mongoose Global Caching Pool
                 </h4>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between py-2 border-b border-slate-100">
-                    <span className="text-slate-500">Instance</span>
-                    <span className="font-mono text-xs text-slate-900">global.mongoose</span>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.85rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>Module:</span>
+                    <code style={{ color: '#22D3EE' }}>backend/config/db.js</code>
                   </div>
-                  <div className="flex justify-between py-2 border-b border-slate-100">
-                    <span className="text-slate-500">Connections</span>
-                    <span className="text-slate-900">10 Sockets</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>Cache Pattern:</span>
+                    <span style={{ color: '#34D399', fontWeight: 600 }}>global.mongoose</span>
                   </div>
-                  <div className="flex justify-between py-2">
-                    <span className="text-slate-500">State</span>
-                    <span className="text-green-600 font-medium">Active</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>Max Pool Size:</span>
+                    <span>10 Sockets</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>Status:</span>
+                    <span className="badge badge-emerald">Active & Protected</span>
                   </div>
                 </div>
               </div>
 
-              <div className="pro-card p-5 bg-slate-50">
-                <h4 className="text-sm font-semibold text-slate-900 mb-2 flex items-center gap-2">
-                  <AlertCircle size={14} className="text-slate-500" /> Schema Strict Mode
+              <div className="glass-panel" style={{ padding: '1.75rem', background: 'rgba(244, 63, 94, 0.05)', border: '1px solid rgba(244, 63, 94, 0.25)' }}>
+                <h4 style={{ fontSize: '1.05rem', marginBottom: '0.75rem', color: '#FB7185', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <AlertCircle size={18} /> Mass Assignment Defense
                 </h4>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  Models enforce <code>strict: 'throw'</code>. Unmapped parameter injections trigger immediate rejection before database writes occur.
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
+                  Both `User` and `Record` Mongoose schemas enforce `strict: 'throw'`. Any attempt by an external actor to inject unmapped properties (e.g. `role: 'Auditor'`, `isAdmin: true`) throws an immediate `StrictModeError` before touching MongoDB.
                 </p>
               </div>
             </div>
