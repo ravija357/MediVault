@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, User, CheckCircle, AlertCircle } from 'lucide-react';
+import { formatDate } from '../utils/formatDate';
 
 const BookingView = ({ user }) => {
   const [appointments, setAppointments] = useState([]);
@@ -48,7 +49,7 @@ const BookingView = ({ user }) => {
                     <Clock size={20} />
                   </div>
                   <div>
-                    <h3 className="text-slate-200 font-medium">{apt.date} at {apt.timeSlot}</h3>
+                    <h3 className="text-slate-200 font-medium">{formatDate(apt.date)} at {apt.timeSlot}</h3>
                     <p className="text-slate-400 text-sm flex items-center gap-1 mt-1">
                       <User size={14} /> {user?.role === 'Patient' ? apt.doctor : 'Patient Details'}
                     </p>
