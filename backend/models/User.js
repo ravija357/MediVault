@@ -40,6 +40,7 @@ const userSchema = new mongoose.Schema(
         message: '{VALUE} is not a valid role. Allowed roles are: Patient, Doctor, Admin',
       },
       default: 'Patient',
+      index: true,
     },
     mfaSecret: {
       type: String,
