@@ -77,8 +77,19 @@ exports.login = async (req, res) => {
       return res.status(401).json({ success: false, error: 'Invalid credentials' });
     }
 
+    // Check account lockout
+    if (user.lockUntil && user.lockUntil > Date.now()) {
+      return res.status(403).json({ success: false, error: 'Account temporarily locked due to too many failed attempts. Please try again later.' });
+    }
+
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
+      user.loginAttempts += 1;
+      if (user.loginAttempts >= 10) {
+        user.lockUntil = Date.now() + 15 * 60 * 1000; // lock for 15 minutes
+      }
+      await user.save();
+
       await AuditLog.create({
         userId: user._id,
         action: 'LOGIN_FAILED',
@@ -87,6 +98,11 @@ exports.login = async (req, res) => {
       });
       return res.status(401).json({ success: false, error: 'Invalid credentials' });
     }
+
+    // Reset login attempts on success
+    user.loginAttempts = 0;
+    user.lockUntil = null;
+    await user.save();
 
     // Generate and set tokens in cookies
     generateTokens(res, user._id, user.role);
